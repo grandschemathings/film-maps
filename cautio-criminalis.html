@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cautio Criminalis — a story map</title>
+<meta name="description" content="Story map for the 1974 TV film Cautio Criminalis oder Der Hexenanwalt: Friedrich Spee's life and the witch trials of Cologne, Bamberg and Würzburg on a period-correct OpenHistoricalMap, with a live Wikidata 'meanwhile' layer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#16120e);--panel:light-dark(#fbf8f1,#1e1914);--ink:light-dark(#1d1712,#efe7da);--mute:light-dark(#6b5f52,#a99b89);--rule:light-dark(#d9cfbf,#3a3128);--fire:#b8321f;--spee:#1f4e79;--bish:#7a5a12;--wd:#4d6b3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);overflow:hidden}
+h1,h2{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55vh minmax(0,1fr)}#map{order:-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#side{background:var(--panel);border-right:1px solid var(--rule);overflow-y:auto;display:flex;flex-direction:column}
+header{padding:20px 20px 14px;background:#1d1712;color:#efe7da}
+header h1{font-size:40px}
+header p{margin:6px 0 0;color:#c9bba6;font-size:14px}
+header .alt{font-family:"IM Fell English",serif;font-style:italic;font-size:18px;color:#e9c9a0}
+</style>
+<aside id="side">
+<header>
+  <h1>Cautio Criminalis</h1>
+  <div class="alt">oder Der Hexenanwalt</div>
+  <p>West German TV film, first shown 4 Nov 1974 · dir. Hagen Mueller-Stahl · Gerd Böckmann as Friedrich Spee · <a href="https://www.wikidata.org/wiki/Q1051648" target="_blank" rel="noopener">Q1051648</a></p>
+</header>
+
+<style>
+#time{position:sticky;top:0;z-index:2;background:var(--panel);padding:14px 20px 12px;border-bottom:1px solid var(--rule)}
+#yr{font-family:"IM Fell English",serif;font-size:46px;line-height:1}
+#yr small{font-size:15px;color:var(--mute);font-family:Inter,sans-serif;margin-left:8px}
+#slider{width:100%;accent-color:var(--fire);height:44px;margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.layers button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+#now{margin:8px 0 0;font-size:14px;color:var(--mute);min-height:2.6em}
+</style>
+<section id="time">
+  <div class="row" style="justify-content:space-between">
+    <div id="yr">1627<small id="age"></small></div>
+    <div class="row">
+      <button id="prev" aria-label="Previous year">◀</button>
+      <button id="play" aria-label="Play">Play</button>
+      <button id="next" aria-label="Next year">▶</button>
+    </div>
+  </div>
+  <input id="slider" type="range" min="1591" max="1635" step="1" value="1627" aria-label="Year">
+  <div class="layers" id="layers"></div>
+  <p id="now"></p>
+</section>
+
+<style>
+#story{padding:6px 20px 20px}
+#story h2{font-size:26px;margin:18px 0 6px}
+.ev{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:9px 6px;border-top:1px solid var(--rule);cursor:pointer;border-radius:4px}
+.ev:hover,.ev:focus-visible{background:light-dark(#f0e8d8,#2a231c);outline:none}
+.ev .d{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:2px}
+.ev b{font-weight:600}
+.ev p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.ev.past{opacity:.55}.ev.cur{box-shadow:inset 3px 0 0 var(--k)}
+.src{font-size:12px;color:var(--mute)}
+.tag{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--k);margin-right:6px}
+</style>
+<section id="story"></section>
+
+<style>
+#notes{padding:0 20px 28px}
+#notes h2{font-size:26px;margin:18px 0 8px}
+#notes h3{font-size:15px;margin:16px 0 4px}
+#notes p,#notes li{font-size:14px}
+#notes ul{padding-left:18px;margin:4px 0}
+.cast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2px 12px;font-size:14px}
+.cast span:nth-child(odd){color:var(--mute)}
+pre{background:light-dark(#efe7d8,#251f19);padding:10px;border-radius:6px;font-size:12.5px;overflow-x:auto}
+</style>
+<section id="notes">
+  <h2>Film and history</h2>
+  <h3>Cast, mapped to real people</h3>
+  <div class="cast">
+    <span>Gerd Böckmann</span><span><a href="https://www.wikidata.org/wiki/Q77283" target="_blank" rel="noopener">Friedrich Spee</a></span>
+    <span>Gaby Dohm</span><span><a href="https://www.wikidata.org/wiki/Q547021" target="_blank" rel="noopener">Katharina Henot</a></span>
+    <span>Paul Verhoeven</span><span><a href="https://www.wikidata.org/wiki/Q1693865" target="_blank" rel="noopener">Johann Georg II Fuchs von Dornheim</a>, Prince-Bishop of Bamberg</span>
+    <span>Jochen Busse</span><span>Secretary to the Prince-Bishop of Würzburg (<a href="https://www.wikidata.org/wiki/Q2086566" target="_blank" rel="noopener">Philipp Adolf von Ehrenberg</a>)</span>
+    <span>Walter Buschhoff</span><span>Dr. Schultheiß, probably the witch commissioner Heinrich von Schultheiß (no Wikidata item found)</span>
+    <span>Horst Frank</span><span>Pater Hermann Baving (not identified)</span>
+    <span>Doris Schade</span><span>Anna Sartorius (not identified)</span>
+    <span>Kurt Meisel</span><span>Pater Ostermann (not identified)</span>
+    <span>Sascha Hehn</span><span>Frater Joseph (not identified)</span>
+  </div>
+  <p class="src">Cast and roles as listed on TMDB 263998.</p>
+
+  <h3>Where the film and the record part ways</h3>
+  <ul>
+    <li><b>Spee and Henot can't have met in Cologne the way the film suggests.</b> Henot was strangled at Melaten on 19 May 1627. Spee only began teaching in Cologne in autumn 1627. Set the slider to 1627 to see the gap.</li>
+    <li>The cast places the story in three courts at once: Cologne, Bamberg and Würzburg. These were the three big persecutions of 1626–1631, all running in the same years, which is the film's real argument.</li>
+    <li>Spee's own family was not spared. His relative Anna Spee von Langenfeld was executed as the "witch queen of Bruchhausen" on 20 Sept 1631, four months after the <i>Cautio</i> appeared. Her place isn't pinned because "Bruchhausen" is ambiguous.</li>
+    <li>German Wikipedia says Spee certainly saw trials in Cologne, Trier, Würzburg, Mainz, Speyer and Paderborn. It is uncertain whether he served as confessor to the condemned, which is the film's central image.</li>
+  </ul>
+
+  <h3>Wikidata gaps found building this</h3>
+  <ul>
+    <li><b>Q1051648 (the film) is almost empty:</b> no cast (P161), no narrative location (P840), no main subject (P921), no publication date (P577), and no sitelinks. That's why every pin here is hand-built.</li>
+    <li><b>Q1083224 Christina Morhaubt:</b> place of death is Q177120, the Zeil <i>shopping street in Frankfurt</i>. It should be Zeil am Main, Q184873. The pin here uses Zeil am Main.</li>
+    <li><b>Q77283 Spee</b> has two dates of death, 7 and 9 Aug 1635, with neither marked preferred. German Wikipedia gives 7 August. His six P937 work locations carry no P580/P582.</li>
+    <li><b>Q322741 Würzburg witch trial</b> has no date and no location, only P17. Meanwhile Map will never show it.</li>
+  </ul>
+  <pre id="qs">Q1083224	-P20	Q177120
+Q1083224	P20	Q184873
+Q1051648	P577	+1974-11-04T00:00:00Z/11
+Q1051648	P921	Q77283
+Q1051648	P921	Q547021</pre>
+  <p class="src">Draft QuickStatements, not run, and checked against nothing but this page's research. Cast (P161 with P453 character qualifiers) is left out because the actor QIDs haven't been resolved yet.</p>
+
+  <h3>Sources</h3>
+  <p class="src">Wikidata (CC0), queried 12 Dec 2026 · German Wikipedia: <i>Friedrich Spee</i>, <i>Katharina Henot</i> · TMDB 263998 · Base map © OpenHistoricalMap and OpenStreetMap contributors · Built on the approach of <a href="https://meanwhilemap.com" target="_blank" rel="noopener">Meanwhile Map</a> (MIT).</p>
+</section>
+</aside>
+
+<style>
+#map{position:relative}
+#mapc{position:absolute;inset:0}
+#banner{position:absolute;left:12px;top:12px;z-index:3;max-width:min(420px,calc(100% - 24px));background:var(--panel);border:1px solid var(--rule);padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+#mw{position:absolute;right:12px;bottom:34px;z-index:3;background:var(--panel);border:1px solid var(--rule);padding:6px 10px;border-radius:6px;font-size:13px;display:none}
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);font:14px/1.45 Inter,sans-serif;padding:12px 14px;max-width:300px}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-content h4{font:20px/1.1 "IM Fell English",serif;margin:0 0 4px}
+.maplibregl-popup-content p{margin:4px 0}
+</style>
+<main id="map">
+  <div id="mapc"></div>
+  <div id="banner"></div>
+  <div id="mw"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@openhistoricalmap/maplibre-gl-dates@1.4.0/index.js"></script>
+<script>
+{
+// ---------- data ----------
+// k: spee | fire (trials & victims) | bish (bishops) ; s/e: years (e inclusive); d: display date
+// src: wd = Wikidata, dewiki = German Wikipedia
+const P = {
+  kaiserswerth:[6.7392,51.3], trier:[6.6394,49.7557], fulda:[9.6756,50.5508], wurzburg:[9.9294,49.7944],
+  worms:[8.3653,49.6319], mainz:[8.2711,49.9994], paderborn:[8.7667,51.7167], speyer:[8.4311,49.3172],
+  wesel:[6.6178,51.6586], cologne:[6.9578,50.9422], peine:[10.2336,52.3203], rinteln:[9.0814,52.1906],
+  standreas:[6.9547,50.9405], melaten:[6.9192,50.9394], bamberg:[10.8917,49.8917], drudenhaus:[10.8912,49.8934],
+  zeil:[10.6,50.0167], wiesentheid:[10.35,49.8], pyhrn:[14.3408,47.6653]
+};
+const EV = [
+ {k:'spee',s:1591,e:1591,d:'25 Feb 1591',t:'Born in Kaiserswerth',p:'kaiserswerth',n:'Near Düsseldorf, in the Electorate of Cologne.',src:'wd',q:'Q77283'},
+ {k:'spee',s:1610,e:1610,d:'1610',t:'Joins the Jesuits at Trier',p:'trier',n:'At 19, against his parents’ wishes. Plague in Trier moves the novices to Fulda.',src:'dewiki'},
+ {k:'spee',s:1610,e:1612,d:'1610–12',t:'Novitiate in Fulda',p:'fulda',n:'First vows 1612.',src:'dewiki'},
+ {k:'spee',s:1612,e:1615,d:'1612–15',t:'Philosophy in Würzburg',p:'wurzburg',n:'The city that will burn hundreds a decade later.',src:'dewiki'},
+ {k:'spee',s:1615,e:1619,d:'1615–19',t:'Teaching in Worms',p:'worms',n:'1617: the order refuses his request to go to India as a missionary.',src:'dewiki'},
+ {k:'spee',s:1619,e:1623,d:'1619–23',t:'Theology in Mainz',p:'mainz',n:'Ordained priest in Mainz Cathedral, 28 Mar 1622.',src:'dewiki'},
+ {k:'spee',s:1623,e:1626,d:'1623–26',t:'Lecturer and cathedral preacher, Paderborn',p:'paderborn',n:'',src:'dewiki'},
+ {k:'spee',s:1626,e:1627,d:'1626–27',t:'Tertianship in Speyer',p:'speyer',n:'',src:'dewiki'},
+ {k:'spee',s:1627,e:1628,d:'Autumn 1627',t:'Teaching in Wesel',p:'wesel',n:'Alongside his post in Cologne.',src:'dewiki'},
+ {k:'spee',s:1627,e:1628,d:'Autumn 1627',t:'Teaching in Cologne',p:'cologne',n:'Writes weekly devotional sheets for Cologne’s Devotessen, later the Güldenes Tugend-Buch. Henot had been executed five months earlier.',src:'dewiki'},
+ {k:'spee',s:1628,e:1629,d:'Oct 1628–1629',t:'Re-Catholicising Peine — and attacked',p:'peine',n:'Sent to enforce re-Catholicisation; badly injured in an attack in 1629.',src:'dewiki'},
+ {k:'spee',s:1629,e:1631,d:'1629–31',t:'Professor of moral theology, Paderborn',p:'paderborn',n:'Removed in 1631 after strong opposition inside the order.',src:'dewiki'},
+ {k:'spee',s:1631,e:1631,d:'May 1631',t:'Cautio Criminalis appears, anonymously',p:'rinteln',n:'Imprint: Rinteln 1631, “by an unnamed orthodox theologian”. Second edition 1632. In Aug 1632 the Superior General favours dismissing him.',src:'dewiki',q:'Q1051646'},
+ {k:'spee',s:1633,e:1635,d:'1633–35',t:'Trier: casuistry, prisons and hospitals',p:'trier',n:'Professor of casuistry and confessor to prisoners and the sick.',src:'dewiki'},
+ {k:'spee',s:1635,e:1635,d:'7 Aug 1635',t:'Dies in Trier, aged 44',p:'trier',n:'Infected nursing wounded and plague-stricken soldiers. Wikidata also carries 9 Aug.',src:'wd',q:'Q77283'},
+
+ {k:'fire',s:1627,e:1627,d:'9 Jan 1627',t:'Katharina Henot arrested',p:'standreas',n:'Taken at her brother’s house, the deanery of St. Andreas, on Mayor Bolandt’s order. Bail refused; Archbishop Ferdinand refuses her defence counsel.',src:'dewiki',q:'Q547021'},
+ {k:'fire',s:1627,e:1627,d:'19 May 1627',t:'Henot strangled and burned at Melaten',p:'melaten',n:'Tortured twice, she never confessed. An Imperial Chamber Court mandate in her favour was ignored. Rehabilitated by the city council in 2012.',src:'dewiki',q:'Q547021'},
+ {k:'fire',s:1627,e:1630,d:'1627–30',t:'Cologne trials: 24 of 33 accused burned',p:'cologne',n:'',src:'dewiki'},
+ {k:'fire',s:1627,e:1632,d:'1627–32',t:'Witch hunt in Bamberg',p:'bamberg',n:'Under Prince-Bishop Fuchs von Dornheim.',src:'wd',q:'Q4853364'},
+ {k:'fire',s:1627,e:1632,d:'1627',t:'The Drudenhaus built',p:'drudenhaus',n:'A purpose-built witch prison.',src:'wd',q:'Q1261116'},
+ {k:'fire',s:1627,e:1627,d:'4 Aug 1627',t:'Christina Morhaubt executed at Zeil',p:'zeil',n:'Pinned at Zeil am Main; Wikidata wrongly points to the Zeil street in Frankfurt.',src:'wd',q:'Q1083224'},
+ {k:'fire',s:1628,e:1628,d:'14 Jul 1628',t:'Chancellor Georg Haan executed',p:'bamberg',n:'',src:'wd',q:'Q15449101'},
+ {k:'fire',s:1628,e:1628,d:'6 Aug 1628',t:'Mayor Johannes Junius executed',p:'bamberg',n:'Famous for the letter he smuggled out to his daughter.',src:'wd',q:'Q78351'},
+ {k:'fire',s:1630,e:1630,d:'17 May 1630',t:'Dorothea Flock executed',p:'bamberg',n:'',src:'wd',q:'Q1246190'},
+ {k:'fire',s:1623,e:1631,d:'1623–31',t:'Würzburg witch trials',p:'wurzburg',n:'Under Bishop Philipp Adolf von Ehrenberg. The Wikidata item has no dates; this span is his reign.',src:'wd',q:'Q322741'},
+
+ {k:'bish',s:1623,e:1631,d:'1623–31',t:'Philipp Adolf von Ehrenberg, Bishop of Würzburg',p:'wurzburg',n:'Dies in Würzburg, 16 Jul 1631.',src:'wd',q:'Q2086566'},
+ {k:'bish',s:1623,e:1633,d:'1623–33',t:'Fuchs von Dornheim, Prince-Bishop of Bamberg',p:'bamberg',n:'Born at Wiesentheid, 1586. Start of reign from general knowledge, not from Wikidata.',src:'wd',q:'Q1693865'},
+ {k:'bish',s:1633,e:1633,d:'29 Mar 1633',t:'Fuchs von Dornheim dies in exile',p:'pyhrn',n:'At Spital am Pyhrn, Austria, having fled the Swedes.',src:'wd',q:'Q1693865'}
+];
+const KIND = {spee:{c:'var(--spee)',hex:'#1f4e79',l:'Spee'},fire:{c:'var(--fire)',hex:'#b8321f',l:'Trials'},bish:{c:'var(--bish)',hex:'#7a5a12',l:'Bishops'},wd:{c:'var(--wd)',hex:'#4d6b3c',l:'Meanwhile (Wikidata)'}};
+const on = {spee:true,fire:true,bish:true,wd:false};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+// ---------- side panel ----------
+let year = 1627;
+const groups = [['spee','Spee’s road'],['fire','The trials'],['bish','The bishops']];
+$('story').innerHTML = groups.map(([k,h]) => `<h2>${h}</h2>` + EV.map((e,i)=>e.k!==k?'':
+  `<div class="ev" tabindex="0" data-i="${i}" style="--k:${KIND[k].c}"><div class="d">${esc(e.d)}</div><div><b><span class="tag"></span>${esc(e.t)}</b>${e.n?`<p>${esc(e.n)}</p>`:''}<div class="src">${e.src==='wd'?'Wikidata':'German Wikipedia'}${e.q?` · <a href="https://www.wikidata.org/wiki/${e.q}" target="_blank" rel="noopener">${e.q}</a>`:''}</div></div></div>`).join('')).join('');
+$('layers').innerHTML = Object.entries(KIND).map(([k,v]) => `<button data-k="${k}" class="${on[k]?'on':''}"><i style="background:${v.hex}"></i>${v.l}</button>`).join('');
+
+// ---------- map ----------
+const BLANK = {version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#d8cfbf'}}]};
+let map, ohm = false;
+const banner = msg => { $('banner').textContent = msg; $('banner').style.display = msg ? 'block' : 'none'; };
+
+async function loadStyle(){
+  try{
+    const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 8000);
+    const r = await fetch('https://www.openhistoricalmap.org/map-styles/main/main.json',{signal:ctl.signal});
+    clearTimeout(t); if(!r.ok) throw 0; ohm = true; return await r.json();
+  }catch(_){ banner('OpenHistoricalMap could not be reached, so the pins are drawn on a plain background. Open this file in a normal browser with internet access to get the period borders.'); return BLANK; }
+}
+
+const fc = feats => ({type:'FeatureCollection',features:feats});
+function storyData(){
+  return fc(EV.map((e,i)=>({type:'Feature',id:i,geometry:{type:'Point',coordinates:P[e.p]},
+    properties:{i,k:e.k,st: year<e.s?0 : year<=e.e?2 : 1}})).filter(f=>on[f.properties.k] && f.properties.st>0));
+}
+function routeData(){
+  const pts = EV.filter(e=>e.k==='spee' && e.s<=year).map(e=>P[e.p]);
+  return fc(on.spee && pts.length>1 ? [{type:'Feature',geometry:{type:'LineString',coordinates:pts},properties:{}}] : []);
+}
+
+function addLayers(){
+  map.addSource('route',{type:'geojson',data:routeData()});
+  map.addLayer({id:'route',type:'line',source:'route',paint:{'line-color':KIND.spee.hex,'line-width':2.5,'line-dasharray':[2,1.5],'line-opacity':.8}});
+  map.addSource('wd',{type:'geojson',data:fc([])});
+  map.addLayer({id:'wd',type:'circle',source:'wd',paint:{'circle-radius':['interpolate',['linear'],['get','n'],1,3.5,60,9],'circle-color':KIND.wd.hex,'circle-opacity':.75,'circle-stroke-color':'#fff','circle-stroke-width':1}});
+  map.addSource('story',{type:'geojson',data:storyData()});
+  map.addLayer({id:'story',type:'circle',source:'story',paint:{
+    'circle-radius':['case',['==',['get','st'],2],9,5.5],
+    'circle-color':['match',['get','k'],'spee',KIND.spee.hex,'fire',KIND.fire.hex,KIND.bish.hex],
+    'circle-opacity':['case',['==',['get','st'],2],1,.45],
+    'circle-stroke-color':'#fff','circle-stroke-width':['case',['==',['get','st'],2],2.5,1]}});
+  for(const id of ['story','wd']){
+    map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
+    map.on('mouseleave',id,()=>map.getCanvas().style.cursor='');
+  }
+  map.on('click','story',ev=>{
+    const here = ev.features.map(f=>EV[f.properties.i]);
+    popup(ev.lngLat, here.map(e=>`<h4>${esc(e.t)}</h4><p class="src">${esc(e.d)}</p>${e.n?`<p>${esc(e.n)}</p>`:''}${e.q?`<p><a href="https://www.wikidata.org/wiki/${e.q}" target="_blank" rel="noopener">Wikidata ${e.q}</a></p>`:''}`).join('<hr>'));
+  });
+  map.on('click','wd',ev=>{
+    const f = ev.features[0].properties;
+    popup(ev.lngLat, `<h4>${esc(f.label)}</h4><p class="src">${esc(f.date)} · ${esc(f.n)} Wikipedias</p><p>${f.desc?esc(f.desc):''}</p><p><a href="https://www.wikidata.org/wiki/${esc(f.q)}" target="_blank" rel="noopener">Wikidata ${esc(f.q)}</a></p>`);
+  });
+}
+const popup = (ll, html) => new maplibregl.Popup({closeButton:true}).setLngLat(ll).setHTML(html).addTo(map);
+
+// ---------- meanwhile layer (live Wikidata, same rule as Meanwhile Map) ----------
+let wdTimer, wdCtl;
+function meanwhile(){
+  clearTimeout(wdTimer);
+  if(!on.wd){ map.getSource('wd')?.setData(fc([])); $('mw').style.display='none'; return; }
+  wdTimer = setTimeout(async ()=>{
+    wdCtl?.abort(); wdCtl = new AbortController();
+    $('mw').style.display='block'; $('mw').textContent = `Asking Wikidata for ${year}…`;
+    const q = `SELECT ?item ?label ?desc ?c ?date ?n WHERE {
+  { ?item p:P585 ?st . ?st psv:P585 ?tv } UNION { ?item p:P580 ?st . ?st psv:P580 ?tv }
+  ?tv wikibase:timeValue ?date . hint:Prior hint:rangeSafe true .
+  FILTER(?date >= "${year}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${year+1}-01-01T00:00:00Z"^^xsd:dateTime)
+  { ?item wdt:P625 ?c } UNION { ?item wdt:P276 ?w . ?w wdt:P625 ?c }
+  ?item wikibase:sitelinks ?n . FILTER(?n > 0)
+  OPTIONAL { ?item rdfs:label ?label FILTER(LANG(?label)="en") }
+  OPTIONAL { ?item schema:description ?desc FILTER(LANG(?desc)="en") }
+} ORDER BY DESC(?n) LIMIT 600`;
+    try{
+      const r = await fetch('https://query.wikidata.org/sparql?query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'},signal:wdCtl.signal});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const rows = (await r.json()).results.bindings, seen = new Set(), feats = [];
+      for(const b of rows){
+        const q = b.item.value.split('/').pop(); if(seen.has(q)) continue;
+        const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value); if(!m) continue; seen.add(q);
+        feats.push({type:'Feature',geometry:{type:'Point',coordinates:[+m[1],+m[2]]},
+          properties:{q,label:b.label?.value||q,desc:b.desc?.value||'',date:b.date.value.slice(0,10),n:+b.n.value}});
+      }
+      map.getSource('wd').setData(fc(feats));
+      const b = map.getBounds(), vis = feats.filter(f=>b.contains(f.geometry.coordinates)).length;
+      $('mw').textContent = `${feats.length} dated events worldwide in ${year}, ${vis} in view`;
+    }catch(err){ if(err.name!=='AbortError') $('mw').textContent = 'Wikidata query failed: '+err.message; }
+  }, 450);
+}
+
+// ---------- year ----------
+function setYear(y, fly){
+  year = Math.max(1591, Math.min(1635, y));
+  $('slider').value = year; $('yr').firstChild.textContent = year;
+  $('age').textContent = year>=1591 ? `Spee is ${year-1591}` : '';
+  if(map?.getSource('story')){ map.getSource('story').setData(storyData()); map.getSource('route').setData(routeData()); }
+  if(ohm && map?.filterByDate) map.filterByDate(`${year}-07-01`);
+  const cur = EV.filter(e=>e.k==='spee' && e.s<=year && year<=e.e).map(e=>e.t);
+  const fire = EV.filter(e=>e.k==='fire' && e.s<=year && year<=e.e).length;
+  $('now').textContent = (cur.length ? 'Spee: '+cur.join('; ') : 'Spee: between postings') + (fire ? ` · ${fire} trial events this year` : '');
+  document.querySelectorAll('.ev').forEach(el=>{
+    const e = EV[el.dataset.i]; el.classList.toggle('past', e.e<year); el.classList.toggle('cur', e.s<=year && year<=e.e);
+  });
+  if(fly) map.flyTo({center:P[fly.p],zoom:Math.max(map.getZoom(),7),speed:1.2});
+  meanwhile();
+}
+
+$('slider').addEventListener('input', e=>setYear(+e.target.value));
+$('prev').onclick = ()=>setYear(year-1);
+$('next').onclick = ()=>setYear(year+1);
+let playT;
+$('play').onclick = ()=>{
+  if(playT){ clearInterval(playT); playT=null; $('play').textContent='Play'; $('play').classList.remove('on'); return; }
+  if(year>=1635) setYear(1591);
+  $('play').textContent='Pause'; $('play').classList.add('on');
+  playT = setInterval(()=>{ if(year>=1635){ $('play').click(); return; } setYear(year+1); }, 900);
+};
+$('layers').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const k = b.dataset.k; on[k] = !on[k]; b.classList.toggle('on', on[k]); setYear(year);
+});
+const pick = el => { const e = EV[el.dataset.i]; setYear(e.s, e); };
+$('story').addEventListener('click', e=>{ const el = e.target.closest('.ev'); if(el && !e.target.closest('a')) pick(el); });
+$('story').addEventListener('keydown', e=>{ const el = e.target.closest('.ev'); if(el && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); pick(el); } });
+document.addEventListener('keydown', e=>{
+  if(e.target.matches('input,button,.ev')) return;
+  if(e.key==='ArrowLeft') setYear(year-1); if(e.key==='ArrowRight') setYear(year+1);
+});
+
+(async ()=>{
+  const style = await loadStyle();
+  map = new maplibregl.Map({container:'mapc',style,center:[8.6,50.6],zoom:5.6,attributionControl:{compact:true,
+    customAttribution:'© <a href="https://www.openhistoricalmap.org/copyright" target="_blank">OpenHistoricalMap</a> & OpenStreetMap contributors · Wikidata CC0'}});
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  map.once('styledata', ()=>{ addLayers(); setYear(year); });
+  map.on('moveend', ()=>{ if(on.wd) meanwhile(); });
+})();
+}
+</script>
+</body>
+</html>
