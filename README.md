@@ -30,10 +30,11 @@ what could you actually teach from this shelf?
   Al-Andalus to the present in twenty-four sessions rather than thirty, because the shelf is thinner
   and padding it would misrepresent it. The Reconquista and Golden Age rest almost entirely on
   series, and every Conquest film sits on the MesoAmerica shelf.
-- **[History of Germany — a film syllabus](https://grandschemathings.github.io/film-maps/germany-course.html)** —
-  the Teutoburg Forest to reunification in thirty-two sessions, and the clearest case that a national course is
-  cross-shelf: there is no Germany shelf. The Hanse, the Fuggers, Luther and the Thirty Years' War rest on 1970s-80s
-  German television; Frederick the Great on the Prussian film cycle of 1922-1945.
+- **[History of the German-Speaking Lands — a film syllabus](https://grandschemathings.github.io/film-maps/germany-course.html)** —
+  Germany, Austria and Switzerland (DACH), the Teutoburg Forest to reunification in thirty-six sessions, one Austrian
+  or Swiss week per term. The clearest case that a national course is cross-shelf: there is no Germany shelf. The Hanse,
+  the Fuggers, Luther and the Thirty Years' War rest on 1970s-80s German television; Frederick the Great on the
+  Prussian film cycle of 1922-1945.
 - **[English Literature on Film — an extension](https://grandschemathings.github.io/film-maps/england-literature-extension.html)** —
   Shakespeare to Tolkien, following the books rather than the history. 585 films in the collection
   are adaptations and 570 are not on the Literature shelf; Austen alone sits across seven shelves.
