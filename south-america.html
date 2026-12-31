@@ -113,7 +113,7 @@ function sorted(list){
   const s = document.getElementById("sort").value, l = list.slice();
   if(s==="title") l.sort((a,b)=>a.title.localeCompare(b.title));
   else if(s==="year") l.sort((a,b)=>(a.year||0)-(b.year||0));
-  else l.sort((a,b)=>((a.eraStart??a.year??9999)-(b.eraStart??b.year??9999)) || (a.year||0)-(b.year||0));
+  else l.sort((a,b)=>((a.eraStart??99999)-(b.eraStart??99999)) || (a.year||0)-(b.year||0));   // no set period: last, not filed under its release year
   return l;
 }
 function panel(){
